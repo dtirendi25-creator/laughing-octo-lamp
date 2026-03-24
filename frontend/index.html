@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Habit Tracker</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>📊 Habit Tracker</h1>
+            <p class="subtitle">Build better habits, one day at a time</p>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="navbar">
+            <button class="nav-btn active" data-view="dashboard">Dashboard</button>
+            <button class="nav-btn" data-view="habits">My Habits</button>
+            <button class="nav-btn" data-view="add-habit">Add Habit</button>
+            <button class="nav-btn" data-view="statistics">Statistics</button>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard View -->
+            <div id="dashboard" class="view active">
+                <div class="dashboard-grid">
+                    <div class="dashboard-card stats-card">
+                        <h2>Today's Progress</h2>
+                        <div id="today-stats">
+                            <div class="stat">
+                                <span class="stat-label">Habits Completed</span>
+                                <span class="stat-value">0</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">Completion Rate</span>
+                                <span class="stat-value">0%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <h2>Today's Habits</h2>
+                        <div id="today-habits" class="habits-list">
+                            <p class="empty-state">No habits yet. Create one to get started!</p>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <h2>Upcoming Reminders</h2>
+                        <div id="upcoming-reminders" class="reminders-list">
+                            <p class="empty-state">No reminders set</p>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <h2>Best Streaks</h2>
+                        <div id="best-streaks" class="streaks-list">
+                            <p class="empty-state">No streaks yet</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Habits View -->
+            <div id="habits" class="view">
+                <h2>My Active Habits</h2>
+                <div id="habits-list" class="habits-container">
+                    <p class="empty-state">No active habits. <a href="#" class="view-link" data-view="add-habit">Create one now</a></p>
+                </div>
+            </div>
+
+            <!-- Add Habit View -->
+            <div id="add-habit" class="view">
+                <h2>Create New Habit</h2>
+                <form id="add-habit-form" class="form">
+                    <div class="form-group">
+                        <label for="habit-name">Habit Name *</label>
+                        <input type="text" id="habit-name" placeholder="e.g., Morning Exercise" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="habit-description">Description</label>
+                        <textarea id="habit-description" placeholder="Optional description..." rows="3"></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="habit-goal">Goal (days/week)</label>
+                            <input type="number" id="habit-goal" min="1" max="7" value="1">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="habit-color">Color</label>
+                            <input type="color" id="habit-color" value="#3498db">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Categories</label>
+                        <div id="categories-container" class="checkbox-group">
+                            <!-- Will be populated dynamically -->
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Create Habit</button>
+                        <button type="button" class="btn btn-secondary" id="cancel-add-habit">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Statistics View -->
+            <div id="statistics" class="view">
+                <h2>Statistics & Progress</h2>
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <h3>Completion Rate</h3>
+                        <canvas id="completionChart" width="300" height="300"></canvas>
+                    </div>
+
+                    <div class="stat-box">
+                        <h3>Habit Progress</h3>
+                        <canvas id="progressChart" width="400" height="200"></canvas>
+                    </div>
+
+                    <div class="stat-box">
+                        <h3>Habit Summary</h3>
+                        <div id="habit-summary" class="summary-list">
+                            <p class="empty-state">No data yet</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Modals -->
+
+        <!-- Edit Habit Modal -->
+        <div id="edit-habit-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Edit Habit</h2>
+                    <button class="close-btn">&times;</button>
+                </div>
+                <form id="edit-habit-form" class="form">
+                    <input type="hidden" id="edit-habit-id">
+                    <div class="form-group">
+                        <label for="edit-habit-name">Habit Name *</label>
+                        <input type="text" id="edit-habit-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-habit-description">Description</label>
+                        <textarea id="edit-habit-description" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-habit-goal">Goal (days/week)</label>
+                        <input type="number" id="edit-habit-goal" min="1" max="7">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-habit-color">Color</label>
+                        <input type="color" id="edit-habit-color">
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                        <button type="button" class="btn btn-secondary close-modal">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Habit Details Modal -->
+        <div id="habit-details-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="habit-details-name">Habit Details</h2>
+                    <button class="close-btn">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div id="habit-details-content">
+                        <!-- Will be populated dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
